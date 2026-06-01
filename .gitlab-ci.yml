@@ -1,0 +1,20 @@
+stages:
+  - deploy
+
+deploy_production:
+  stage: deploy
+
+  tags:
+    - production
+
+  resource_group: production
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+  script:
+    - echo "Deploying ai-teacher-assistant"
+    - sudo git -C /var/www/ai-teacher-assistant pull origin main
+    - sudo npm --prefix /var/www/ai-teacher-assistant ci
+    - cd /var/www/ai-teacher-assistant && sudo npm run build
+    - sudo /root/.nvm/versions/node/v20.20.2/bin/pm2 restart ai-teacher
